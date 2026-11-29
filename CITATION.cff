@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this schema, please cite it as below. Author: Dantong Wang (王聃同)."
+type: software
+title: "Space Agent Capability Schema"
+version: "0.1.0"
+date-released: "2026-11-30"
+license: MIT
+repository-code: "https://github.com/fly00722/space-agent-capability-schema"
+url: "https://fly00722.github.io/"
+abstract: "Space Agent Capability Schema by Dantong Wang (王聃同). A generic, desensitized, vendor-neutral JSON Schema (Draft 2020-12) for a public space-agent capability profile. It covers capability declarations, space–ground compute boundaries, multi-satellite task-planning constraints, and safety guardrails. Bundled examples are illustrative placeholders and must not be cited as real constellation or model metrics."
+authors:
+  - family-names: "Wang"
+    given-names: "Dantong"
+    alias: "王聃同"
+    affiliation: "Space AI Agent Tech Lead"
+    orcid: "https://orcid.org/0009-0007-6272-8231"
+keywords:
+  - "space-agent"
+  - "satellite-constellation"
+  - "ai-agent"
+  - "json-schema"
+  - "earth-observation"
