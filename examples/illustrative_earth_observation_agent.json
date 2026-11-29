@@ -1,0 +1,136 @@
+{
+  "schema_version": "0.1.0",
+  "data_use": "illustrative",
+  "disclaimer": "ILLUSTRATIVE / EXAMPLE DATA ONLY. This document is a fictional worked example for demonstrating the Space Agent Capability Profile schema. The agent name, constellation label, capability identifiers, and every numeric value (including ground sample distance and swath width) are invented placeholders. They do not describe any real satellite, constellation, sensor, operational constraint, or internal model metric, and must not be cited as such.",
+  "profile": {
+    "id": "urn:example:space-agent:illustrative-eo-001",
+    "name": "Illustrative Earth Observation Agent Profile",
+    "created": "2026-11-29",
+    "updated": "2026-11-29",
+    "status": "illustrative"
+  },
+  "agent": {
+    "display_name": "Example EO Constellation Agent",
+    "agent_class": "earth_observation",
+    "summary": "A fictional Earth-observation agent that turns a natural-language request into a multi-satellite discover–verify–downlink–assess loop. This is a schema demonstration, not a description of a real system.",
+    "constellation_ref": "ILLUSTRATIVE-EO-CONSTELLATION"
+  },
+  "capabilities": [
+    {
+      "capability_id": "example-cap-optical-survey",
+      "modality": "optical",
+      "role": "wide_area_discovery",
+      "product_types": ["scene_imagery", "change_candidate", "thumbnail"],
+      "geometric_quality_class": "medium",
+      "operating_modes": ["nadir_survey", "off_nadir_revisit"],
+      "resource_constraints": {
+        "duty_cycle_class": "moderate",
+        "slew_agility_class": "moderate",
+        "illumination": "daylight_preferred",
+        "weather_sensitivity": "cloud_sensitive"
+      },
+      "metrics_declaration": {
+        "data_use": "illustrative",
+        "values_are_fictional": true,
+        "disclaimer": "The numbers below are invented placeholders for unit and structure demonstration only.",
+        "ground_sample_distance_m": 3.0,
+        "swath_width_km": 80.0,
+        "revisit_class": "medium"
+      }
+    },
+    {
+      "capability_id": "example-cap-sar-confirm",
+      "modality": "sar",
+      "role": "change_confirmation",
+      "product_types": ["strip_imagery", "change_confirmed", "alert"],
+      "geometric_quality_class": "medium",
+      "operating_modes": ["scan", "spotlight"],
+      "resource_constraints": {
+        "duty_cycle_class": "low",
+        "slew_agility_class": "moderate",
+        "illumination": "illumination_independent",
+        "weather_sensitivity": "all_weather"
+      },
+      "metrics_declaration": {
+        "data_use": "illustrative",
+        "values_are_fictional": true,
+        "disclaimer": "The numbers below are invented placeholders for unit and structure demonstration only.",
+        "ground_sample_distance_m": 5.0,
+        "swath_width_km": 50.0,
+        "revisit_class": "low"
+      }
+    }
+  ],
+  "compute_boundary": {
+    "placement_policy": "Run a workload onboard only when the latency gain or downlink saving outweighs power, thermal and verifiability costs. Full fusion, fine assessment and new-task generation stay on the ground.",
+    "onboard": {
+      "allowed_workloads": [
+        "anomaly_flagging",
+        "lightweight_detection",
+        "priority_cropping",
+        "thumbnail_generation"
+      ],
+      "model_size_class": "small"
+    },
+    "downlink": {
+      "priority_policy": "alerts_and_crops_first",
+      "bandwidth_class": "moderate"
+    },
+    "ground": {
+      "allowed_workloads": [
+        "full_fusion",
+        "fine_assessment",
+        "change_confirmation",
+        "disaster_chain_simulation",
+        "new_task_generation"
+      ]
+    }
+  },
+  "tasking_constraints": {
+    "collaboration_pattern": "discover_verify_downlink_assess",
+    "planning_inputs": [
+      "ephemeris_access_windows",
+      "payload_constraints",
+      "weather_cloud_mask",
+      "illumination_mask",
+      "priority_queue",
+      "human_approval_state"
+    ],
+    "request_shape": {
+      "spatial": "area_of_interest",
+      "temporal": "time_window",
+      "objective": "detect_and_confirm_change"
+    },
+    "conflict_resolution": "priority_then_earliest_access"
+  },
+  "safety_guardrails": {
+    "autonomy_level": "semi_autonomous",
+    "allowed_actions": [
+      "plan_suggestion",
+      "onboard_flag",
+      "priority_downlink",
+      "followup_task_draft"
+    ],
+    "human_in_the_loop": {
+      "required_for": [
+        "new_task_commit",
+        "autonomy_level_change",
+        "off_nadir_high_cost_collect"
+      ],
+      "review_window_class": "same_shift"
+    },
+    "audit": {
+      "traceable_logs": true,
+      "rollback_supported": true
+    },
+    "geographic_restrictions": {
+      "policy_class": "allowlist_and_exclusion_zones",
+      "note": "Illustrative policy only. No real coordinates, place names or exclusion-zone geometries are included in this example."
+    }
+  },
+  "evaluation_gates": {
+    "held_out_evaluation": true,
+    "release_review_required": true,
+    "notes": "Illustrative discipline statement: a held-out evaluation set and a release review should exist before an autonomy-level change. No internal accuracy, latency or scale figures are declared here."
+  }
+}

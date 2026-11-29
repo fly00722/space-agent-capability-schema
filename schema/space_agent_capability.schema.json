@@ -1,0 +1,582 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fly00722.github.io/schemas/space-agent-capability/space_agent_capability.schema.json",
+  "title": "Space Agent Capability Profile",
+  "description": "A generic, vendor-neutral JSON Schema for declaring a space agent's capabilities, space–ground compute boundaries, task-planning constraints, and safety guardrails. This schema describes structure only. It does not encode any real constellation, satellite, sensor, or internal model. When a document uses data_use = \"illustrative\", every quantitative value in that document is fictional example data and must not be read as a real operational metric.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "data_use",
+    "agent",
+    "capabilities",
+    "compute_boundary",
+    "tasking_constraints",
+    "safety_guardrails"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "description": "SemVer of the profile document, not of a satellite or model release."
+    },
+    "data_use": {
+      "type": "string",
+      "enum": ["illustrative", "public"],
+      "description": "illustrative = fictional worked example; public = author-declared public profile. Internal or proprietary metrics must not be placed in either category without explicit public clearance."
+    },
+    "disclaimer": {
+      "type": "string",
+      "minLength": 40,
+      "description": "Mandatory when data_use is illustrative. Must state that numeric and identity values are example data only."
+    },
+    "profile": {
+      "$ref": "#/$defs/profileMetadata"
+    },
+    "agent": {
+      "$ref": "#/$defs/agentIdentity"
+    },
+    "capabilities": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/capabilityDeclaration"
+      }
+    },
+    "compute_boundary": {
+      "$ref": "#/$defs/computeBoundary"
+    },
+    "tasking_constraints": {
+      "$ref": "#/$defs/taskingConstraints"
+    },
+    "safety_guardrails": {
+      "$ref": "#/$defs/safetyGuardrails"
+    },
+    "evaluation_gates": {
+      "$ref": "#/$defs/evaluationGates"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "data_use": {
+            "const": "illustrative"
+          }
+        },
+        "required": ["data_use"]
+      },
+      "then": {
+        "required": ["disclaimer"]
+      }
+    }
+  ],
+  "$defs": {
+    "nonEmptyString": {
+      "type": "string",
+      "minLength": 1
+    },
+    "isoDate": {
+      "type": "string",
+      "format": "date",
+      "description": "Calendar date in YYYY-MM-DD."
+    },
+    "qualityClass": {
+      "type": "string",
+      "enum": ["low", "medium", "high", "unspecified"],
+      "description": "Abstract quality tier. Not a measured specification."
+    },
+    "resourceClass": {
+      "type": "string",
+      "enum": ["low", "moderate", "high", "unspecified"],
+      "description": "Abstract resource or duty-cycle class. Not a measured specification."
+    },
+    "profileMetadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name"],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/nonEmptyString",
+          "description": "Stable identifier for this profile document. Example documents must use a clearly fictional id, for example a urn:example:... URI."
+        },
+        "name": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "created": {
+          "$ref": "#/$defs/isoDate"
+        },
+        "updated": {
+          "$ref": "#/$defs/isoDate"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["draft", "illustrative", "active", "retired"]
+        }
+      }
+    },
+    "agentIdentity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["display_name", "agent_class", "summary"],
+      "properties": {
+        "display_name": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "agent_class": {
+          "type": "string",
+          "enum": [
+            "earth_observation",
+            "communications",
+            "space_situational",
+            "science",
+            "general"
+          ]
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 20
+        },
+        "constellation_ref": {
+          "type": "string",
+          "description": "Optional symbolic name of a constellation or fleet. For illustrative documents this must be an obviously fictional label."
+        }
+      }
+    },
+    "metricSet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["values_are_fictional", "data_use"],
+      "description": "Optional quantitative declarations. These fields exist so implementers can practice the shape of a capability file. They are not a catalogue of real satellites. If data_use is illustrative, values_are_fictional must be true and disclaimer must be present.",
+      "properties": {
+        "data_use": {
+          "type": "string",
+          "enum": ["illustrative", "public"]
+        },
+        "values_are_fictional": {
+          "type": "boolean"
+        },
+        "disclaimer": {
+          "type": "string",
+          "minLength": 20
+        },
+        "ground_sample_distance_m": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Declared ground sample distance in metres, if any. Illustrative values are fictional."
+        },
+        "swath_width_km": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Declared swath width in kilometres, if any. Illustrative values are fictional."
+        },
+        "revisit_class": {
+          "$ref": "#/$defs/qualityClass",
+          "description": "Abstract revisit tier rather than a measured revisit time."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "data_use": {
+                "const": "illustrative"
+              }
+            },
+            "required": ["data_use"]
+          },
+          "then": {
+            "required": ["disclaimer"],
+            "properties": {
+              "values_are_fictional": {
+                "const": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    "capabilityDeclaration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "capability_id",
+        "modality",
+        "role",
+        "product_types"
+      ],
+      "properties": {
+        "capability_id": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "modality": {
+          "type": "string",
+          "enum": [
+            "optical",
+            "multispectral",
+            "hyperspectral",
+            "sar",
+            "thermal",
+            "ais",
+            "other"
+          ]
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "wide_area_discovery",
+            "targeted_revisit",
+            "change_confirmation",
+            "night_or_all_weather",
+            "cueing",
+            "other"
+          ]
+        },
+        "product_types": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "scene_imagery",
+              "strip_imagery",
+              "thumbnail",
+              "priority_crop",
+              "detection_candidate",
+              "change_candidate",
+              "change_confirmed",
+              "alert",
+              "assessment_report"
+            ]
+          }
+        },
+        "geometric_quality_class": {
+          "$ref": "#/$defs/qualityClass"
+        },
+        "operating_modes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "nadir_survey",
+              "off_nadir_revisit",
+              "spotlight",
+              "scan",
+              "stare",
+              "other"
+            ]
+          }
+        },
+        "resource_constraints": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "duty_cycle_class": {
+              "$ref": "#/$defs/resourceClass"
+            },
+            "slew_agility_class": {
+              "$ref": "#/$defs/resourceClass"
+            },
+            "illumination": {
+              "type": "string",
+              "enum": [
+                "daylight_preferred",
+                "day_night",
+                "illumination_independent",
+                "unspecified"
+              ]
+            },
+            "weather_sensitivity": {
+              "type": "string",
+              "enum": [
+                "cloud_sensitive",
+                "all_weather",
+                "unspecified"
+              ]
+            }
+          }
+        },
+        "metrics_declaration": {
+          "$ref": "#/$defs/metricSet"
+        }
+      }
+    },
+    "computeBoundary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["onboard", "downlink", "ground", "placement_policy"],
+      "description": "Abstract split of work between onboard, downlink and ground. Workloads are capability classes, not named internal models.",
+      "properties": {
+        "placement_policy": {
+          "type": "string",
+          "description": "Human-readable rule for what may run onboard. Typically a latency × bandwidth saving vs. power, thermal and verifiability trade-off."
+        },
+        "onboard": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["allowed_workloads"],
+          "properties": {
+            "allowed_workloads": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "enum": [
+                  "anomaly_flagging",
+                  "lightweight_detection",
+                  "priority_cropping",
+                  "thumbnail_generation",
+                  "health_monitoring",
+                  "none"
+                ]
+              }
+            },
+            "model_size_class": {
+              "type": "string",
+              "enum": ["tiny", "small", "medium", "unspecified"],
+              "description": "Abstract size class only. Not a parameter count or benchmark score."
+            }
+          }
+        },
+        "downlink": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["priority_policy"],
+          "properties": {
+            "priority_policy": {
+              "type": "string",
+              "enum": [
+                "alerts_and_crops_first",
+                "thumbnails_first",
+                "full_scenes_first",
+                "manual_queue"
+              ]
+            },
+            "bandwidth_class": {
+              "$ref": "#/$defs/resourceClass"
+            }
+          }
+        },
+        "ground": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["allowed_workloads"],
+          "properties": {
+            "allowed_workloads": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "enum": [
+                  "full_fusion",
+                  "fine_assessment",
+                  "change_confirmation",
+                  "disaster_chain_simulation",
+                  "new_task_generation",
+                  "archive_reprocessing"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "taskingConstraints": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "collaboration_pattern",
+        "planning_inputs",
+        "conflict_resolution"
+      ],
+      "properties": {
+        "collaboration_pattern": {
+          "type": "string",
+          "enum": [
+            "discover_verify_downlink_assess",
+            "single_asset",
+            "campaign_collection"
+          ],
+          "description": "How multiple assets may be composed into a loop. discover_verify_downlink_assess is the recommended default for Earth-observation agents."
+        },
+        "planning_inputs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "ephemeris_access_windows",
+              "payload_constraints",
+              "weather_cloud_mask",
+              "illumination_mask",
+              "priority_queue",
+              "ground_station_windows",
+              "human_approval_state"
+            ]
+          }
+        },
+        "request_shape": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "spatial": {
+              "type": "string",
+              "enum": [
+                "area_of_interest",
+                "target_point",
+                "corridor",
+                "unspecified"
+              ]
+            },
+            "temporal": {
+              "type": "string",
+              "enum": [
+                "time_window",
+                "as_soon_as_possible",
+                "periodic",
+                "unspecified"
+              ]
+            },
+            "objective": {
+              "type": "string",
+              "enum": [
+                "detect_and_confirm_change",
+                "baseline_survey",
+                "event_response",
+                "monitor_trend",
+                "other"
+              ]
+            }
+          }
+        },
+        "conflict_resolution": {
+          "type": "string",
+          "enum": [
+            "priority_then_earliest_access",
+            "priority_then_best_geometry",
+            "human_arbitration",
+            "first_come"
+          ]
+        }
+      }
+    },
+    "safetyGuardrails": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "autonomy_level",
+        "allowed_actions",
+        "human_in_the_loop",
+        "audit"
+      ],
+      "description": "Safety envelope: what the agent may do, when a human must approve, and how actions are traced and rolled back. Geographic restrictions, if any, must not include real sensitive coordinates in illustrative documents.",
+      "properties": {
+        "autonomy_level": {
+          "type": "string",
+          "enum": ["suggest", "semi_autonomous", "whitelist_full_autonomy"],
+          "description": "suggest = plans only; semi_autonomous = a subset of allowed_actions may execute after policy checks; whitelist_full_autonomy = all allowed_actions may execute inside the whitelist, still with audit and rollback."
+        },
+        "allowed_actions": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "plan_suggestion",
+              "onboard_flag",
+              "priority_downlink",
+              "followup_task_draft",
+              "followup_task_commit",
+              "mode_change",
+              "none"
+            ]
+          }
+        },
+        "human_in_the_loop": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["required_for"],
+          "properties": {
+            "required_for": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "enum": [
+                  "new_task_commit",
+                  "autonomy_level_change",
+                  "off_nadir_high_cost_collect",
+                  "mode_change",
+                  "restriction_override"
+                ]
+              }
+            },
+            "review_window_class": {
+              "type": "string",
+              "enum": [
+                "immediate",
+                "same_shift",
+                "next_business_day",
+                "unspecified"
+              ]
+            }
+          }
+        },
+        "audit": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["traceable_logs", "rollback_supported"],
+          "properties": {
+            "traceable_logs": {
+              "type": "boolean"
+            },
+            "rollback_supported": {
+              "type": "boolean"
+            }
+          }
+        },
+        "geographic_restrictions": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "policy_class": {
+              "type": "string",
+              "enum": [
+                "none_declared",
+                "allowlist_and_exclusion_zones",
+                "exclusion_zones_only"
+              ]
+            },
+            "note": {
+              "type": "string",
+              "description": "Free-text policy note. Do not embed real coordinates, facility names or other sensitive geography in illustrative data."
+            }
+          }
+        }
+      }
+    },
+    "evaluationGates": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Optional, qualitative release discipline. Do not put internal benchmark scores here.",
+      "properties": {
+        "held_out_evaluation": {
+          "type": "boolean"
+        },
+        "release_review_required": {
+          "type": "boolean"
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
