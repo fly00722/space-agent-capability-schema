@@ -1,0 +1,44 @@
+name: one-shot-publish-v010
+
+on:
+  push:
+    paths:
+      - ".github/workflows/one-shot-publish-v010.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create v0.1.0 GitHub Release at CITATION.cff commit
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: fly00722/space-agent-capability-schema
+        run: |
+          set -euo pipefail
+          TARGET="bc896089c76b61ef7c2aba82951f1022a4151f78"
+          if gh release view v0.1.0 >/dev/null 2>&1; then
+            echo "Release v0.1.0 already exists"
+            gh release view v0.1.0
+            exit 0
+          fi
+          cat > /tmp/release-notes.md <<'EOF_RELEASE_NOTES'
+Initial public release of the Space Agent Capability Schema (MIT License) by Dantong Wang (王聃同), Space AI Agent Tech Lead.
+
+Includes:
+- `schema/space_agent_capability.schema.json`: vendor-neutral JSON Schema (Draft 2020-12) for describing a commercial satellite constellation agent's capabilities, constraints, and space–ground handoff boundaries.
+- `examples/illustrative_earth_observation_agent.json`: illustrative synthetic example (non-proprietary).
+- `CITATION.cff`: machine-readable citation metadata linked to ORCID `0009-0007-6272-8231`.
+
+Companion Technical Report (Zenodo DOI): https://doi.org/10.5281/zenodo.24658807
+Canonical Web Home: https://fly00722.github.io/
+EOF_RELEASE_NOTES
+          gh release create v0.1.0 \
+            --target "$TARGET" \
+            --title "v0.1.0 — Initial Space Agent Capability Schema" \
+            --notes-file /tmp/release-notes.md
+          echo "---- release view ----"
+          gh release view v0.1.0
