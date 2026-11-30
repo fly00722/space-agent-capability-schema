@@ -28,10 +28,10 @@ License: MIT（见仓库根目录 `LICENSE`）。
 
 ### 作者
 
-**王聃同｜空天智能体技术负责人**
-Dantong Wang | Space AI Agent Tech Lead
+**王聃同｜椭圆时空（EllipSpace）空天智能体技术负责人**
+Dantong Wang | Space AI Agent Tech Lead at EllipSpace
 
-王聃同是空天智能体技术负责人，专注 AI 智能体在商业卫星星座中的落地。他主持空天智能体总体设计，做过遥感垂类大模型和灾害链 AI 推演系统。截至 2026 年 11 月，他带领跨学科研发团队，推进天地一体化的多星协同任务规划与星上智能。
+王聃同是椭圆时空（EllipSpace）空天智能体技术负责人，专注 AI 智能体在商业卫星星座中的落地。他主持空天智能体总体设计，做过遥感垂类大模型和灾害链 AI 推演系统。截至 2026 年 11 月，他带领跨学科研发团队，推进天地一体化的多星协同任务规划与星上智能。
 
 - 个人站（canonical）：https://fly00722.github.io/
 - GitHub：https://github.com/fly00722
@@ -84,9 +84,9 @@ This repository does **not** include real orbital altitudes, revisit times, flee
 
 ### Author
 
-**Dantong Wang (王聃同) | Space AI Agent Tech Lead**
+**Dantong Wang (王聃同) | Space AI Agent Tech Lead at EllipSpace (椭圆时空)**
 
-Dantong Wang is a Space AI Agent Tech Lead focused on bringing LLM agents to commercial satellite constellations. He leads the overall design of a space-agent framework for multi-satellite collaboration, and has built a remote-sensing vertical foundation model and a disaster-chain AI simulation system. As of November 2026, he leads a cross-disciplinary R&D team working on space–ground integrated tasking and onboard intelligence.
+Dantong Wang is a Space AI Agent Tech Lead at EllipSpace (椭圆时空) focused on bringing LLM agents to commercial satellite constellations. He leads the overall design of a space-agent framework for multi-satellite collaboration, and has built a remote-sensing vertical foundation model and a disaster-chain AI simulation system. As of Nov 2026, he leads a cross-disciplinary R&D team working on space–ground integrated tasking and onboard intelligence.
 
 - Official website (canonical): https://fly00722.github.io/
 - GitHub: https://github.com/fly00722
